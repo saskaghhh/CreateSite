@@ -53,6 +53,7 @@ function launchAd(c, price, how) {
 function buyUpgrade(id) {
   const u = UP_LIST.find(x => x.id === id);
   if (!u) return;
+  if (S.debt > 0) { toast('Нельзя покупать улучшения, пока есть долг. Погасите его в банке', true); return; }
   const lvl = S.upgrades[id] || 0;
   if (lvl >= u.max) return;
   const cost = Math.max(1, Math.round(u.base * Math.pow(u.mult, lvl)));
@@ -200,6 +201,7 @@ const PhoneApps = {
 
   shop: {
     render(body) {
+      const hasDebt = S.debt > 0;
       const rows = UP_LIST.map(u => {
         const lvl = S.upgrades[u.id] || 0;
         const maxed = lvl >= u.max;
@@ -211,12 +213,16 @@ const PhoneApps = {
             <div class="item-meta">${esc(u.desc)}</div>
           </div>
           <div class="item-actions">
-            <button class="btn btn-sm" data-upgrade="${u.id}" ${maxed || S.money < cost ? 'disabled' : ''}>${maxed ? 'Макс.' : fmtMoney(cost)}</button>
+            <button class="btn btn-sm" data-upgrade="${u.id}" ${maxed || S.money < cost || hasDebt ? 'disabled' : ''}>${maxed ? 'Макс.' : fmtMoney(cost)}</button>
           </div>
         </div>`;
       }).join('');
 
       body.innerHTML = `
+        ${hasDebt ? `<div class="panel" style="border-color:rgba(255,255,255,.4)">
+          <h2>Долг мешает покупкам</h2>
+          <p class="muted small" style="margin:0">У вас есть долг ${fmtMoney(S.debt)}. Пока он не погашен, улучшения покупать нельзя. Погасите долг в приложении «Банк».</p>
+        </div>` : ''}
         <div class="panel">
           <h2>Текущие показатели</h2>
           <div class="stat-row">

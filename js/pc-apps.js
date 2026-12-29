@@ -158,7 +158,8 @@ const PCApps = {
           <p class="muted small" style="margin:0 0 10px">Оценка сайта: <strong>${fmtMoney(st)}</strong> · цель продажи: ${fmtMoney(goal)}</p>
           <div class="timer-bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
           <div class="muted small" style="margin-bottom:10px">${done ? 'Сайт уже продан.' : `До продажи осталось ${fmtMoney(goal - st)}`}</div>
-          <button class="btn btn-block" id="sellSiteBtn" ${(!done && st >= goal) ? '' : 'disabled'}>${done ? 'Сайт продан' : 'Продать сайт за ' + fmtMoney(st)}</button>
+          ${(!done && S.debt > 0) ? `<div class="muted small" style="margin-bottom:10px;color:var(--ink)">Продажа сайта недоступна, пока есть долг ${fmtMoney(S.debt)}. Погасите его в приложении «Банк».</div>` : ''}
+          <button class="btn btn-block" id="sellSiteBtn" ${(!done && st >= goal && S.debt <= 0) ? '' : 'disabled'}>${done ? 'Сайт продан' : 'Продать сайт за ' + fmtMoney(st)}</button>
         </div>
       `;
       body.querySelectorAll('[data-site-tab]').forEach(b => b.addEventListener('click', () => { S.siteTab = b.dataset.siteTab; renderPCApp(); }));
@@ -206,6 +207,7 @@ function sellOrder(id) {
 /* ---------- действие: продажа сайта ---------- */
 function confirmSellSite() {
   const st = siteValue();
+  if (S.debt > 0) { toast('Нельзя продать сайт, пока есть долг. Погасите долг в банке', true); return; }
   if (st < 1000000000 || S.soldSite) return;
   confirmModal('Продать сайт?', `Сайт будет продан за ${fmtMoney(st)}. Это финальная цель игры: 1 000 000 000 ₽. Можно продолжить игру дальше.`, 'Продать за ' + fmtMoney(st), () => {
     S.soldSite = true;

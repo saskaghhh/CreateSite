@@ -457,3 +457,26 @@ body { background: var(--bg); }
 .console-code.is-valid { background-color: #151515; }
 .console-code.is-invalid { background-color: #070707; }
 .badge { background: rgba(255, 255, 255, 0.05); }
+
+/* Ссылка на Telegram-канал игры */
+.tg-link { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.035); color: var(--fg); font-size: 0.78rem; font-weight: 650; white-space: nowrap; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
+.tg-link:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.09); transform: translateY(-1px); }
+.tg-link .icon { width: 17px; height: 17px; }
+.topbar-actions, .topbar-note { margin-left: 0; }
+.footer-tg { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 2px; border-bottom: 1px solid var(--line-strong); color: var(--fg); font-size: 0.76rem; font-weight: 600; white-space: nowrap; transition: border-color 0.15s; }
+.footer-tg:hover { border-bottom-color: #f2f2f2; }
+.footer-tg .icon { width: 15px; height: 15px; }
+@media (max-width: 760px) {
+  .tg-link { flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0; gap: 0; }
+  .tg-link span { display: none; }
+  .topbar { gap: 8px; }
+  .footer-tg { font-size: 0.72rem; }
+}
+@media (max-width: 460px) {
+  .topbar { gap: 6px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name { font-size: 0.9rem; }
+  .tg-link { width: 32px; height: 32px; min-height: 32px; }
+  .topbar .cash-pill, .topbar .goal-pill { padding: 0 8px; min-height: 32px; }
+  .topbar .icon-btn { width: 32px; height: 32px; }
+}

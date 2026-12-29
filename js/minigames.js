@@ -101,7 +101,7 @@ function render2048() {
     </div>
     <div class="g2048" id="g2048Grid">${cells}</div>
     <div class="muted small" style="margin-top:8px">Стрелки ↑↓←→ или свайп · целевая плитка 2048</div>
-    ${gData.over ? `<div class="panel" style="margin-top:12px;border-color:#3a3a3a;text-align:center">
+      ${gData.over ? `<div class="panel soft-panel" style="margin-top:12px;text-align:center">
       <div style="font-weight:800;letter-spacing:1px">${gData.won ? '2048 достигнута!' : 'Игра окончена'}</div>
       <div class="muted small" style="margin:6px 0 10px">Награда за завершенную партию: ${fmtMoney(gData.pendingReward || 0)}</div>
       <button class="btn btn-block" id="g2048Claim">Забрать и начать заново (+${fmtMoney(gData.pendingReward || 0)})</button>
@@ -274,8 +274,8 @@ function renderCasino() {
         <input type="number" id="casinoStake" min="1" value="${esc(c.stake || 100)}" inputmode="numeric">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="btn" id="casinoBlack">БЕЛОЕ</button>
-        <button class="btn btn-ghost" id="casinoWhite" style="border-color:#555;color:#e8e8e8">ЧЁРНОЕ</button>
+        <button class="btn btn-ghost" id="casinoBlack">БЕЛОЕ</button>
+        <button class="btn btn-soft-dark" id="casinoWhite">ЧЁРНОЕ</button>
       </div>
       <div class="casino-result" style="margin-top:12px">${c.last ? esc(c.last) : 'Ставьте и выбирайте цвет'}</div>
       <div class="muted small" style="margin-top:6px">Серия побед: ${c.streak || 0}</div>

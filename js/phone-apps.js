@@ -159,7 +159,7 @@ const PhoneApps = {
       if (S.socialOpen) {
         const c = CT_LIST.find(x => x.id === S.socialOpen);
         if (c) {
-          negotiation = `<div class="panel" style="border-color:#fff">
+          negotiation = `<div class="panel soft-panel">
             <h2>Переговоры · ${esc(c.name)}</h2>
             <p class="muted small" style="margin:0 0 10px">${esc(c.title)} · реклама на ${c.dur}с · множитель ×${c.mult}</p>
             <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -219,7 +219,7 @@ const PhoneApps = {
       }).join('');
 
       body.innerHTML = `
-        ${hasDebt ? `<div class="panel" style="border-color:rgba(255,255,255,.4)">
+        ${hasDebt ? `<div class="panel soft-panel">
           <h2>Долг мешает покупкам</h2>
           <p class="muted small" style="margin:0">У вас есть долг ${fmtMoney(S.debt)}. Пока он не погашен, улучшения покупать нельзя. Погасите долг в приложении «Банк».</p>
         </div>` : ''}

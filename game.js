@@ -77,6 +77,34 @@
   let rt = null;
   let selectedNiche = 'tech';
 
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function makeConsoleCode(day, used) {
+    let text;
+    do {
+      let tail = '';
+      for (let i = 0; i < 4; i++) tail += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      text = `CS${pad2(day)}-${tail}`;
+    } while (used.has(text));
+    return text;
+  }
+  function makeConsoleDay(day) {
+    const flags = [true, true, false];
+    for (let i = flags.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [flags[i], flags[j]] = [flags[j], flags[i]]; }
+    const used = new Set();
+    const codes = flags.map((valid, i) => {
+      const text = makeConsoleCode(day, used); used.add(text);
+      return { id: 'c' + (i + 1), text, valid };
+    });
+    return { codes, pickedId: null, reward: 0 };
+  }
+  function addConsoleLog(text) {
+    if (!state) return;
+    if (!Array.isArray(state.consoleLog)) state.consoleLog = [];
+    state.consoleLog.unshift(String(text).slice(0, 220));
+    if (state.consoleLog.length > 12) state.consoleLog.length = 12;
+  }
+
   function defaultLevels() { return { design: 0, support: 0, wholesale: 0, logistics: 0 }; }
   function defaultAds() { return { social: 0, context: 0, bloggers: 0, boards: 0 }; }
   function defaultSupplier() { return { stickers: 5, case: 0, mug: 0 }; }
@@ -88,6 +116,9 @@
       version: 1, siteName: cleanName, niche: NICHES[niche] ? niche : 'tech',
       cash: 5000, totalRevenue: 0, totalUnits: 0,
       levels: defaultLevels(), ads: defaultAds(), supplier: defaultSupplier(), own: defaultOwn(),
+      day: 1, dayTime: 0, console: makeConsoleDay(1),
+      consoleLog: ['[День 01] Канал открыт. Получено 3 варианта кода: 2 верных, 1 неверный.'],
+      consoleStats: { picked: 0, valid: 0, invalid: 0 },
       events: [{ text: `Сайт «${cleanName}» запущен. Стартовая партия стикеров уже на складе!`, kind: 'goal', at: Date.now() }],
       victoryShown: false, startedAt: Date.now(),
     };
@@ -111,6 +142,22 @@
         clean.own[p.id] = { developed: !!src.developed, stock: clamp(Math.floor(Number(src.stock) || 0), 0, 1e9) };
       }
       if (Array.isArray(raw.events)) clean.events = raw.events.filter((e) => e && typeof e.text === 'string').slice(0, 24).map((e) => ({ text: e.text.slice(0, 220), kind: ['sale', 'buy', 'goal', 'info'].includes(e.kind) ? e.kind : 'info', at: Number(e.at) || Date.now() }));
+      clean.day = clamp(Math.floor(Number(raw.day) || 1), 1, 1e9);
+      clean.dayTime = clamp(Number(raw.dayTime) || 0, 0, 19.999999);
+      let consoleOk = false;
+      const rc = raw.console;
+      if (rc && Array.isArray(rc.codes) && rc.codes.length === 3) {
+        const codes = rc.codes.slice(0, 3).map((c, i) => ({ id: 'c' + (i + 1), text: String(c && c.text || '').slice(0, 24), valid: !!(c && c.valid) }));
+        if (codes.every((c) => c.text) && codes.filter((c) => c.valid).length === 2) {
+          clean.console = { codes, pickedId: ['c1', 'c2', 'c3'].includes(rc.pickedId) ? rc.pickedId : null, reward: clamp(Number(rc.reward) || 0, 0, 1e9) };
+          consoleOk = true;
+        }
+      }
+      if (!consoleOk) clean.console = makeConsoleDay(clean.day);
+      clean.consoleLog = Array.isArray(raw.consoleLog) ? raw.consoleLog.filter((x) => typeof x === 'string').slice(0, 12).map((x) => x.slice(0, 220)) : base.consoleLog.slice();
+      if (!clean.consoleLog.length) clean.consoleLog = base.consoleLog.slice();
+      const cs = raw.consoleStats || {};
+      clean.consoleStats = { picked: clamp(Math.floor(Number(cs.picked) || 0), 0, 1e9), valid: clamp(Math.floor(Number(cs.valid) || 0), 0, 1e9), invalid: clamp(Math.floor(Number(cs.invalid) || 0), 0, 1e9) };
       return clean;
     } catch (e) { return null; }
   }
@@ -194,6 +241,7 @@
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="develop">Разработка</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="upgrades">Улучшения</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="ads">Реклама</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="console">Консоль</button>
         </div>
         <div class="tab-content" id="tabContent"></div>
       </section>
@@ -265,6 +313,47 @@
     return `<span>На складе</span><strong>${num(val)} шт.</strong>${val <= 0 ? '<span class="out">Нет в наличии</span>' : ''}`;
   }
 
+  function consoleTabHtml() {
+    const con = state.console || makeConsoleDay(state.day);
+    const picked = con.pickedId ? con.codes.find((c) => c.id === con.pickedId) : null;
+    const pickedValid = !!(picked && picked.valid);
+    const remaining = Math.max(0, 20 - (state.dayTime || 0));
+    const codesHtml = con.codes.map((c, i) => {
+      let cls = 'console-code', status = 'выбрать';
+      if (picked) {
+        cls += c.valid ? ' is-valid' : ' is-invalid';
+        status = c.valid ? 'верный' : 'неверный';
+        if (c.id === con.pickedId) { cls += ' is-picked'; status += ' · выбран'; }
+      }
+      return `<button class="${cls}" type="button" data-action="pick-code" data-id="${esc(c.id)}"${picked ? ' disabled' : ''} aria-label="Код ${esc(c.text)}${picked ? (c.valid ? ', верный' : ', неверный') : ''}"><span class="console-code-num">0${i + 1}</span><code>${esc(c.text)}</code><span class="console-code-status">${status}</span></button>`;
+    }).join('');
+    const logs = (state.consoleLog || []).slice(0, 12).map((line) => `<div class="console-log-line">${esc(line)}</div>`).join('');
+    const resultHtml = picked
+      ? `<div class="console-result${pickedValid ? '' : ' is-bad'}">${pickedValid ? `Код выбран верно. Бонус +${money(con.reward || 0)} зачислен на баланс.` : 'Выбран неверный код. Сегодня попытка использована — новые варианты придут в следующий день.'}</div>`
+      : '';
+    const stats = state.consoleStats || { picked: 0, valid: 0, invalid: 0 };
+    return `<div class="tab-head"><h2>Консоль · ежедневные коды</h2><p>Каждый игровой день длится 20 секунд. В начале дня консоль выдаёт три варианта кода: два верных и один неверный. Выбери один вариант — за верный код на баланс придёт бонус.</p></div>
+      <div class="console-window">
+        <div class="console-bar"><span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="console-path">root@createsite:~/console</span><span class="console-day">День <strong id="consoleDay">${state.day}</strong></span></div>
+        <div class="console-screen">
+          <div class="console-timer-row">
+            <div class="console-timer-head"><span>До следующего дня и новых кодов</span><strong id="consoleTimer">${remaining.toFixed(1)} с</strong></div>
+            <div class="console-progress" aria-hidden="true"><span id="consoleDayFill" style="width:${clamp((state.dayTime / 20) * 100, 0, 100).toFixed(1)}%"></span></div>
+          </div>
+          <div class="console-log" id="consoleLog" aria-live="polite">${logs}</div>
+          <div class="console-prompt"><span class="console-prompt-mark">&gt;</span><span>${picked ? 'Попытка на сегодня использована. Жди новый день.' : 'Выбери один из трёх вариантов кода: два верных, один неверный.'}</span><span class="console-cursor" aria-hidden="true"></span></div>
+          <div class="console-codes">${codesHtml}</div>
+          ${resultHtml}
+          <div class="console-stats"><span>Успешных кодов: ${stats.valid}</span><span>Ошибок: ${stats.invalid}</span><span>Попыток: ${stats.picked}</span><span>День: ${state.day}</span></div>
+        </div>
+      </div>
+      <div class="console-help">
+        <div><strong>20 секунд = день</strong>Таймер идёт сам. Когда он достигает нуля, счётчик дня растёт, а старые коды заменяются новыми.</div>
+        <div><strong>2 верных · 1 неверный</strong>Верный код приносит бонус на баланс: 300 ₽ + 1% накопленной выручки. Неверный просто сгорает.</div>
+        <div><strong>Одна попытка в день</strong>Выбери код до конца дня. После выбора все три варианта подсвечиваются: какие были верными, а какой нет.</div>
+      </div>`;
+  }
+
   function renderTab() {
     const host = $('#tabContent'); if (!host || !state) return;
     const tab = rt.tab;
@@ -321,6 +410,8 @@
             ${maxed ? `<button class="btn btn-ghost develop-btn" type="button" disabled>Максимальный уровень</button>` : `<button class="btn btn-soft develop-btn" type="button" data-action="upgrade" data-id="${def.id}" data-cost="${cost}"${state.cash + 1e-6 < cost ? ' disabled' : ''}>Улучшить <small>· ${money(cost)}</small></button>`}
           </article>`;
         }).join('')}</div>`;
+    } else if (tab === 'console') {
+      host.innerHTML = consoleTabHtml();
     } else {
       host.innerHTML = `<div class="tab-head"><h2>Реклама · приводи посетителей</h2><p>Каждый рекламный канал увеличивает постоянный трафик сайта. Чем больше людей заходит — тем больше покупок при наличии товара.</p></div>
         <div class="cards-grid">${ADS.map((ad) => {
@@ -366,6 +457,14 @@
     }
     $$('[data-stock-wrap]').forEach((el) => { const key = el.dataset.stockWrap; const [kind, id] = key.split(':'); const val = kind === 'supplier' ? (state.supplier[id] || 0) : ((state.own[id] && state.own[id].stock) || 0); el.innerHTML = `<span>На складе</span><strong>${num(val)} шт.</strong>${val <= 0 ? '<span class="out">Нет в наличии</span>' : ''}`; });
     $$('[data-cost]').forEach((btn) => { const cost = Number(btn.dataset.cost) || 0; const shouldDisable = state.cash + 1e-6 < cost; if (btn.disabled !== shouldDisable) btn.disabled = shouldDisable; });
+    const consoleTimer = $('#consoleTimer');
+    if (consoleTimer) {
+      const cDay = $('#consoleDay'); if (cDay) cDay.textContent = String(state.day);
+      const remaining = Math.max(0, 20 - (state.dayTime || 0));
+      consoleTimer.textContent = `${remaining.toFixed(1)} с`;
+      const fill = $('#consoleDayFill');
+      if (fill) fill.style.width = `${clamp(((state.dayTime || 0) / 20) * 100, 0, 100).toFixed(1)}%`;
+    }
     const sig = `${state.levels.design}|${state.siteName}|${state.niche}|${SUPPLIER_PRODUCTS.map((p) => state.supplier[p.id] || 0).join(',')}|${OWN_PRODUCTS.map((p) => `${state.own[p.id].developed ? 1 : 0}:${state.own[p.id].stock || 0}`).join(',')}`;
     if (sig !== rt.previewSig) { rt.previewSig = sig; renderPreview(st); updateHint(); }
   }
@@ -406,7 +505,7 @@
     state.victoryShown = true;
     addEvent('Цель достигнута: выручка магазина превысила 1 000 000 ₽!', 'goal');
     saveState();
-    const colors = ['#5df2b3', '#ffd166', '#79d7ff', '#ff82a0', '#b6a2ff'];
+    const colors = ['#f2f2f2', '#a3a3a3', '#d4d4d4', '#7a7a7a', '#ffffff'];
     const confetti = Array.from({ length: 18 }, (_, i) => `<span class="confetti" style="left:${(4 + i * 5.2).toFixed(1)}%;background:${colors[i % colors.length]};--dur:${(2.1 + Math.random() * 1.8).toFixed(2)}s;--delay:${(Math.random() * 1.5).toFixed(2)}s"></span>`).join('');
     const mins = Math.max(1, Math.round((Date.now() - (state.startedAt || Date.now())) / 60000));
     openModal(`<div class="modal is-win">${confetti}
@@ -502,10 +601,43 @@
     afterAction();
   }
 
+  function pickConsoleCode(id) {
+    if (!state || !state.console || state.console.pickedId) return;
+    const chosen = state.console.codes.find((c) => c.id === id); if (!chosen) return;
+    state.console.pickedId = chosen.id;
+    state.consoleStats = state.consoleStats || { picked: 0, valid: 0, invalid: 0 };
+    state.consoleStats.picked += 1;
+    if (chosen.valid) {
+      const reward = Math.max(200, Math.round(300 + state.totalRevenue * 0.01));
+      state.console.reward = reward;
+      state.cash += reward;
+      state.consoleStats.valid += 1;
+      addConsoleLog(`[День ${pad2(state.day)}] Код ${chosen.text} принят. Бонус +${money(reward)} зачислен на баланс.`);
+      toast(`Код принят: +${money(reward)} на баланс`, 'good');
+    } else {
+      state.console.reward = 0;
+      state.consoleStats.invalid += 1;
+      addConsoleLog(`[День ${pad2(state.day)}] Код ${chosen.text} отклонён: неверный код.`);
+      toast('Неверный код — попытка использована до следующего дня', 'warn');
+    }
+    saveState();
+    renderTab();
+    updateLiveDom();
+  }
+
   /* ---------- Продажи ---------- */
   function tick(dt) {
     if (!state || dt <= 0) return;
     const st = calcStats();
+    state.dayTime = (Number(state.dayTime) || 0) + dt;
+    if (state.dayTime >= 20) {
+      while (state.dayTime >= 20) { state.dayTime -= 20; state.day = (Number(state.day) || 1) + 1; }
+      state.console = makeConsoleDay(state.day);
+      addConsoleLog(`[День ${pad2(state.day)}] Поступили новые варианты кода: 2 верных, 1 неверный.`);
+      saveState();
+      if (rt.tab === 'console') renderTab();
+      updateLiveDom();
+    }
     rt.incomeTimer += dt;
     rt.salesAcc += st.salesPerSec * dt;
     let attempts = Math.floor(rt.salesAcc);
@@ -603,6 +735,7 @@
         else if (action === 'produce-own') produceOwn(id, qty);
         else if (action === 'upgrade') upgradeLevel(id);
         else if (action === 'buy-ad') buyAd(id);
+        else if (action === 'pick-code') pickConsoleCode(id);
       });
     }
 

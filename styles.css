@@ -321,3 +321,139 @@ a { color: inherit; text-decoration: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ==========================================================================
+   Чёрно-белая тема: только чёрный, белый и оттенки серого
+   ========================================================================== */
+:root {
+  --bg: #080808;
+  --bg-soft: #101010;
+  --panel: rgba(18, 18, 18, 0.9);
+  --panel-solid: #151515;
+  --field: rgba(8, 8, 8, 0.86);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.36);
+  --fg: #f2f2f2;
+  --muted: #a6a6a6;
+  --faint: #737373;
+  --mint: #f2f2f2;
+  --mint-deep: #cfcfcf;
+  --gold: #dedede;
+  --sky: #c9c9c9;
+  --rose: #bdbdbd;
+  --violet: #dedede;
+}
+body { background: var(--bg); }
+.bg-glow-a { background: radial-gradient(circle, rgba(255, 255, 255, 0.09), transparent 68%); }
+.bg-glow-b { background: radial-gradient(circle, rgba(255, 255, 255, 0.055), transparent 68%); }
+.bg-noise { background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px); }
+.brand-mark { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.16)); }
+.brand-tag { border-color: rgba(255, 255, 255, 0.32); }
+.btn-primary { color: #0a0a0a; background: linear-gradient(100deg, #ffffff, #d6d6d6 55%, #b3b3b3); box-shadow: 0 10px 30px rgba(255, 255, 255, 0.12); }
+.btn-primary:hover:not(:disabled) { box-shadow: 0 14px 36px rgba(255, 255, 255, 0.2); }
+.btn-soft { color: #f2f2f2; border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.07); }
+.btn-soft:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.btn-danger { color: #f2f2f2; border-color: rgba(255, 255, 255, 0.36); background: rgba(255, 255, 255, 0.06); }
+.input:focus { border-color: #f2f2f2; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12); }
+.setup-card { background: linear-gradient(160deg, rgba(26, 26, 26, 0.95), rgba(9, 9, 9, 0.96)); }
+.grad { background: linear-gradient(100deg, #ffffff 0%, #d0d0d0 55%, #9c9c9c 100%); -webkit-background-clip: text; background-clip: text; }
+.niche-option:hover { background: rgba(255, 255, 255, 0.05); }
+.niche-option.is-active { border-color: rgba(255, 255, 255, 0.62); background: rgba(255, 255, 255, 0.07); }
+.panel { background: linear-gradient(160deg, rgba(25, 25, 25, 0.9), rgba(10, 10, 10, 0.94)); }
+.site-preview, .site-preview.niche-tech, .site-preview.niche-home, .site-preview.niche-style { --sp-accent: #f2f2f2; --sp-accent-2: #bdbdbd; --sp-bg: #0a0a0a; background: #0a0a0a; }
+.browser-bar { background: rgba(0, 0, 0, 0.86); }
+.browser-dots i { background: rgba(255, 255, 255, 0.32); }
+.browser-url { background: rgba(255, 255, 255, 0.06); }
+.storefront { background: radial-gradient(ellipse 85% 95% at 85% 0%, rgba(255, 255, 255, 0.12), transparent 65%), linear-gradient(150deg, #161616, #080808); }
+.store-product { background: rgba(0, 0, 0, 0.45); }
+.goal-bar { background: #050505; }
+.goal-fill { background: linear-gradient(90deg, #ffffff, #bdbdbd 60%, #7c7c7c); }
+.stat-tile { background: rgba(255, 255, 255, 0.035); }
+.status-line i { box-shadow: 0 0 9px rgba(255, 255, 255, 0.5); }
+.status-line.is-warn i, .status-line.is-win i { background: #d9d9d9; box-shadow: 0 0 9px rgba(255, 255, 255, 0.55); }
+.tab.is-active { color: #080808; }
+.offer-card { background: rgba(255, 255, 255, 0.03); }
+.offer-card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.055); }
+.offer-card.is-own { border-color: rgba(255, 255, 255, 0.22); }
+.offer-ico, .offer-ico.ico-own, .offer-ico.ico-up, .offer-ico.ico-ad { background: rgba(255, 255, 255, 0.08); color: #f2f2f2; }
+.metric-chip, .feed-item, .modal-stats span { background: rgba(255, 255, 255, 0.035); }
+.buy-btn { background: rgba(255, 255, 255, 0.04); }
+.buy-btn:hover:not(:disabled) { border-color: #f2f2f2; background: rgba(255, 255, 255, 0.11); }
+.buy-btn.is-main { border-color: rgba(255, 255, 255, 0.46); color: #f2f2f2; }
+.pip { background: rgba(255, 255, 255, 0.2); }
+.feed-item > i, .feed-item.is-sale > i, .feed-item.is-buy > i, .feed-item.is-goal > i { background: #d9d9d9; box-shadow: 0 0 8px rgba(255, 255, 255, 0.35); }
+.feed-item.is-sale > i { background: #ffffff; }
+.feed-item.is-goal > i { background: #bdbdbd; }
+.hint-tag { border-color: rgba(255, 255, 255, 0.28); }
+.toast.is-warn, .toast.is-good { border-color: rgba(255, 255, 255, 0.42); }
+.modal-backdrop { background: rgba(0, 0, 0, 0.76); }
+.modal { background: linear-gradient(160deg, #1b1b1b, #090909); }
+.modal .btn-danger { background: rgba(255, 255, 255, 0.08); }
+.confetti { background: #f2f2f2 !important; }
+.console-help strong, .console-code code, .console-timer-head strong { color: #f2f2f2; }
+
+/* Консоль */
+.console-window { border: 1px solid var(--line-strong); border-radius: 18px; overflow: hidden; background: #050505; font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace; }
+.console-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #111; }
+.console-dots { display: inline-flex; gap: 5px; flex: none; }
+.console-dots i { width: 8px; height: 8px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%; }
+.console-dots i:first-child { background: #f2f2f2; }
+.console-path { flex: 1; min-width: 0; text-align: center; color: var(--faint); font-size: 0.7rem; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.console-day { flex: none; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.console-day strong { color: #f2f2f2; font-weight: 700; }
+.console-screen { display: flex; flex-direction: column; gap: 13px; padding: 16px; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px), #050505; }
+.console-timer-row { display: flex; flex-direction: column; gap: 7px; }
+.console-timer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.74rem; color: var(--muted); }
+.console-timer-head strong { font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.console-progress { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.console-progress span { display: block; width: 0%; height: 100%; background: #f2f2f2; transition: width 0.2s linear; }
+.console-log { display: flex; flex-direction: column; gap: 4px; min-height: 92px; max-height: 170px; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #090909; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
+.console-log-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.console-log-line span { margin-right: 6px; color: var(--faint); }
+.console-log-line.is-ok { color: #f2f2f2; }
+.console-log-line.is-bad { color: #bdbdbd; }
+.console-prompt { display: flex; align-items: flex-start; gap: 8px; color: var(--fg); font-size: 0.8rem; line-height: 1.5; }
+.console-prompt-mark { flex: none; color: #f2f2f2; }
+.console-cursor { flex: none; width: 7px; height: 15px; margin-top: 2px; background: #f2f2f2; animation: consoleBlink 1.1s steps(1) infinite; }
+.console-codes { display: grid; gap: 8px; }
+.console-code { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 11px; background: #0c0c0c; color: var(--fg); text-align: left; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.12s; }
+.console-code:hover:not(:disabled) { border-color: #f2f2f2; background: #181818; transform: translateX(2px); }
+.console-code:disabled { cursor: default; }
+.console-code-num { flex: none; color: var(--faint); font-size: 0.66rem; letter-spacing: 0.1em; }
+.console-code code { flex: 1; min-width: 0; font-family: inherit; font-size: 0.92rem; font-weight: 650; overflow-wrap: anywhere; }
+.console-code-status { flex: none; color: var(--faint); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.console-code.is-valid { border-color: #f2f2f2; background: #151515; }
+.console-code.is-valid .console-code-status { color: #f2f2f2; }
+.console-code.is-invalid { border-color: rgba(255, 255, 255, 0.24); background: #070707; }
+.console-code.is-invalid code { color: #8f8f8f; text-decoration: line-through; }
+.console-code.is-invalid .console-code-status { color: #bdbdbd; }
+.console-code.is-picked { box-shadow: inset 0 0 0 2px #f2f2f2; }
+.console-result { padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: #0e0e0e; color: #f2f2f2; font-size: 0.78rem; line-height: 1.5; }
+.console-result.is-bad { color: #c2c2c2; }
+.console-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 14px; color: var(--faint); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.console-help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.console-help div { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.025); color: var(--muted); font-size: 0.76rem; line-height: 1.45; }
+.console-help strong { display: block; margin-bottom: 2px; font-size: 0.8rem; }
+@keyframes consoleBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (max-width: 760px) {
+  .console-path { display: none; }
+  .console-screen { padding: 12px; }
+  .console-help { grid-template-columns: 1fr; }
+  .console-code { min-height: 46px; padding: 9px 10px; }
+  .console-code code { font-size: 0.84rem; }
+}
+
+/* Нейтральные фоновые заливки для всех элементов интерфейса */
+.cash-pill, .goal-pill, .icon-btn, .point-ico, .niche-option { background: rgba(255, 255, 255, 0.035); }
+.icon-btn:hover { background: rgba(255, 255, 255, 0.09); }
+.niche-option:hover { background: rgba(255, 255, 255, 0.06); }
+.niche-option.is-active { background: rgba(255, 255, 255, 0.09); }
+.store-badges span { background: rgba(0, 0, 0, 0.42); }
+.store-products .store-product { background: rgba(0, 0, 0, 0.45); }
+.site-preview .browser-bar { background: rgba(0, 0, 0, 0.86); }
+.site-preview .browser-url { background: rgba(255, 255, 255, 0.06); }
+.console-code, .console-log, .console-result { background-color: #0b0b0b; }
+.console-code:hover:not(:disabled) { background-color: #181818; }
+.console-code.is-valid { background-color: #151515; }
+.console-code.is-invalid { background-color: #070707; }
+.badge { background: rgba(255, 255, 255, 0.05); }

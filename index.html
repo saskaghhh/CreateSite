@@ -1,113 +1,103 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CreateSite — бизнес-симулятор: создай сайт и заработай миллион</title>
-  <meta name="description" content="CreateSite — браузерная бизнес-игра: создай свой сайт, закупай товары, разрабатывай собственные продукты, покупай улучшения и рекламу и заработай 1 000 000 ₽.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreateSite — симулятор создания сайта</title>
+  <meta name="description" content="CreateSite — бесплатная браузерная игра: зарабатывай на консоли кода, продавай продукты заказчикам, прокачивай сайт и продай его за 1 000 000 000 ₽.">
   <meta name="theme-color" content="#0a0a0a">
-  <meta property="og:title" content="CreateSite — создай сайт и заработай миллион">
-  <meta property="og:description" content="Бизнес-симулятор в браузере: витрина, поставщики, свои товары, улучшения, реклама и цель 1 000 000 ₽.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
-  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
-  <div class="bg-noise" aria-hidden="true"></div>
+<div id="app">
+  <header id="topbar">
+    <a class="logo" href="#" id="logoBtn" title="На главный экран">CREATE<span>SITE</span></a>
 
-  <header class="topbar container">
-    <a class="brand" href="#top" aria-label="CreateSite — на главную">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5 15h30" stroke="currentColor" stroke-width="2.4"/><circle cx="10" cy="11.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1.3" fill="currentColor"/><path d="M13 25.5c2.4 2.4 5.2 2.4 7.6 0l4-5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="m23.2 20.2 1.6-4.4 3.8 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <span class="brand-name">CreateSite</span>
-      <span class="brand-tag">бизнес-игра</span>
-    </a>
-    <a class="tg-link" href="https://t.me/CreateSitegame" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал игры CreateSite" title="Telegram-канал игры CreateSite">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 3.4 11.2c-1.2.5-1.2 1.2-.2 1.5l4.6 1.5 1.8 5.5c.2.6.4.8 1 .8.5 0 .8-.2 1.1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.1c.3-1.3-.5-1.9-1.6-1.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.9 14.1 9.9-6.1-7.6 7-.3 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>Telegram</span>
-    </a>
-    <div class="topbar-actions" id="topbarGame" hidden>
-      <div class="cash-pill" title="Баланс">
-        <span class="cash-label">Баланс</span>
-        <strong id="hdrCash">5 000 ₽</strong>
-      </div>
-      <div class="goal-pill" title="Цель: заработать 1 000 000 ₽">
-        <span>Цель</span>
-        <strong id="hdrGoal">0%</strong>
-      </div>
-      <button class="icon-btn" id="btnReset" type="button" aria-label="Начать заново" title="Начать заново">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
+    <div class="top-stats">
+      <div class="stat"><span class="stat-label">баланс</span><strong id="statMoney">0 ₽</strong></div>
+      <div class="stat"><span class="stat-label">оценка сайта</span><strong id="statSite">0 ₽</strong></div>
+      <div class="stat"><span class="stat-label">долг</span><strong id="statDebt">0 ₽</strong></div>
     </div>
-    <span class="topbar-note" id="topbarNote">цель — 1 000 000 ₽</span>
+
+    <div class="top-controls">
+      <button id="achvBtn" class="btn btn-ghost" type="button">Достижения <span id="achvCount" class="badge">0/0</span></button>
+      <div class="device-switch" role="group" aria-label="Устройство">
+        <button id="pcModeBtn" class="device-btn active" type="button">ПК</button>
+        <button id="phoneModeBtn" class="device-btn" type="button">ТЕЛЕФОН</button>
+      </div>
+      <a class="tg-link" href="https://t.me/CreateSitegame" target="_blank" rel="noopener">@CreateSitegame</a>
+    </div>
   </header>
 
-  <main id="top">
-    <section class="setup container" id="setupScreen">
-      <div class="setup-copy">
-        <span class="eyebrow"><i></i>Бизнес-симулятор в браузере</span>
-        <h1>Создай сайт.<br><span class="grad">Заработай миллион.</span></h1>
-        <p class="lead">Открой собственную онлайн-витрину: закупай товары у поставщиков, разрабатывай свои продукты, прокачивай сайт и запускай рекламу. Клиенты уже ждут. Осталось довести выручку до <strong>1 000 000 ₽</strong>.</p>
-        <div class="setup-points">
-          <div class="setup-point"><span class="point-ico ico-a"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.5 11h-13L4 8Zm4 0a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Свой сайт и товары</strong><span>Закупай партии у поставщиков и продавай с наценкой.</span></div></div>
-          <div class="setup-point"><span class="point-ico ico-b"><svg viewBox="0 0 24 24"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><div><strong>Свои продукты</strong><span>Разработай уникальный товар и производи его сам.</span></div></div>
-          <div class="setup-point"><span class="point-ico ico-c"><svg viewBox="0 0 24 24"><path d="M5 19V9m7 10V5m7 14v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><strong>Улучшения и реклама</strong><span>Ускоряй продажи и приводи больше клиентов.</span></div></div>
+  <main id="workspace">
+    <section id="pcScreen" class="screen" aria-label="Компьютер">
+      <div id="pcDesktop" class="desktop">
+        <div class="desktop-hint">РАБОЧИЙ СТОЛ · выбери приложение</div>
+        <div class="desktop-icons">
+          <button class="desk-icon" data-pc-app="console" type="button">
+            <span class="desk-glyph" aria-hidden="true">&gt;_</span>
+            <span class="desk-name">Консоль</span>
+            <span class="desk-sub">5 строк кода · 3 верных, 2 с ошибкой</span>
+          </button>
+          <button class="desk-icon" data-pc-app="site" type="button">
+            <span class="desk-glyph" aria-hidden="true">◧</span>
+            <span class="desk-name">Мой сайт</span>
+            <span class="desk-sub">закупка продуктов и продажи заказчикам</span>
+          </button>
         </div>
+        <div class="desktop-tip">Строки кода обновляются каждые 20 секунд. Заказы на сайте — быстрее.</div>
       </div>
 
-      <form class="setup-card" id="setupForm" novalidate>
-        <div class="setup-step">Шаг 01 <span>· придумай сайт</span></div>
-        <label class="field-label" for="siteNameInput">Название сайта</label>
-        <input class="input" id="siteNameInput" name="siteName" type="text" maxlength="24" placeholder="Например, AuroraShop" autocomplete="off" required>
-        <div class="field-hint">До 24 символов — оно появится в шапке твоей витрины.</div>
-
-        <div class="setup-step setup-step-gap">Шаг 02 <span>· выбери нишу</span></div>
-        <div class="niche-grid" id="nicheGrid" role="radiogroup" aria-label="Ниша сайта">
-          <button class="niche-option is-active" type="button" data-niche="tech" role="radio" aria-checked="true">
-            <span class="niche-dot"></span>
-            <strong>Технологии</strong>
-            <span>Гаджеты и аксессуары</span>
-            <em>+15% к выручке с твоих товаров</em>
-          </button>
-          <button class="niche-option" type="button" data-niche="home" role="radio" aria-checked="false">
-            <span class="niche-dot"></span>
-            <strong>Дом и уют</strong>
-            <span>Товары для дома</span>
-            <em>−10% на закупку у поставщиков</em>
-          </button>
-          <button class="niche-option" type="button" data-niche="style" role="radio" aria-checked="false">
-            <span class="niche-dot"></span>
-            <strong>Стиль</strong>
-            <span>Одежда и аксессуары</span>
-            <em>+10% к конверсии</em>
-          </button>
+      <div id="pcWindow" class="pc-window" hidden>
+        <div class="window-bar">
+          <button id="pcBackBtn" class="btn btn-ghost" type="button">← Назад</button>
+          <span id="pcWindowTitle" class="window-title"></span>
+          <span id="pcWindowClock" class="window-clock"></span>
         </div>
-
-        <button class="btn btn-primary btn-block" type="submit">Создать сайт <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <p class="setup-foot">Прогресс сохраняется в этом браузере. Стартовый капитал — <strong>5 000 ₽</strong>, первая партия стикеров уже на складе.</p>
-      </form>
+        <div id="pcWindowBody" class="window-body"></div>
+      </div>
     </section>
 
-    <div id="gameRoot" hidden></div>
+    <section id="phoneScreen" class="screen" aria-label="Телефон" hidden>
+      <div class="phone-frame">
+        <div class="phone-top">
+          <span id="phoneTime">12:00</span>
+          <span class="phone-notch" aria-hidden="true"></span>
+          <span>▮▮▮ 100%</span>
+        </div>
+
+        <div id="phoneHome" class="phone-home">
+          <div class="phone-greeting">CreateSite<span class="cursor">_</span></div>
+          <p class="phone-sub">5 приложений для роста сайта</p>
+          <div id="phoneGrid" class="phone-grid"></div>
+        </div>
+
+        <div id="phoneApp" class="phone-app" hidden>
+          <div class="phone-bar">
+            <button id="phoneBackBtn" class="btn btn-ghost" type="button">← Меню</button>
+            <span id="phoneAppTitle" class="phone-app-title"></span>
+          </div>
+          <div id="phoneAppBody" class="phone-app-body"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer container">
-    <span class="brand-mini">CreateSite</span>
-    <p>Браузерный бизнес-симулятор. Прогресс хранится локально в вашем браузере — без регистрации и сервера.</p>
-    <a class="footer-tg" href="https://t.me/CreateSitegame" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал игры CreateSite">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 3.4 11.2c-1.2.5-1.2 1.2-.2 1.5l4.6 1.5 1.8 5.5c.2.6.4.8 1 .8.5 0 .8-.2 1.1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.1c.3-1.3-.5-1.9-1.6-1.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.9 14.1 9.9-6.1-7.6 7-.3 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      Telegram-канал игры
-    </a>
-    <span class="footer-tag">цель: 1 000 000 ₽</span>
+  <footer id="footer">
+    <span>CreateSite · прогресс сохраняется в этом браузере</span>
+    <a href="https://t.me/CreateSitegame" target="_blank" rel="noopener">Телеграм-канал игры: @CreateSitegame</a>
   </footer>
+</div>
 
-  <div class="toast-root" id="toastRoot" role="status" aria-live="polite"></div>
-  <div id="modalRoot"></div>
+<div id="toastHost" class="toast-host" aria-live="polite"></div>
+<div id="modalHost" class="modal-host" hidden></div>
 
-  <noscript><div class="noscript">Для игры CreateSite включите JavaScript.</div></noscript>
-  <script src="game.js" defer></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/minigames.js?v=5"></script>
+<script src="js/pc-apps.js?v=5"></script>
+<script src="js/phone-apps.js?v=5"></script>
+<script>initGame();</script>
 </body>
 </html>
